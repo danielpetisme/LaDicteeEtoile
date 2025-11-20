@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation';
@@ -6,6 +6,7 @@ import { FontFamily } from '../constants/typography';
 import Screen from '../components/Screen';
 import Header from '../components/Header';
 import { Button } from '../components/Buttons';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Colors } from '../styles/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Correction'>;
@@ -25,14 +26,35 @@ const correctedWords = [
 export const CorrectionScreen: React.FC<Props> = ({ navigation, route }) => {
   // Utiliser les mots factices si wordList n'est pas fourni
   const wordList = route.params?.wordList || correctedWords;
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [navigationAction, setNavigationAction] = useState<'back' | 'home'>('back');
+
+  const handleBackPress = () => {
+    setNavigationAction('back');
+    setShowConfirmDialog(true);
+  };
 
   const handleFinish = () => {
-    navigation.navigate('Home');
+    setNavigationAction('home');
+    setShowConfirmDialog(true);
+  };
+
+  const handleConfirmExit = () => {
+    setShowConfirmDialog(false);
+    if (navigationAction === 'home') {
+      navigation.navigate('Home');
+    } else {
+      navigation.goBack();
+    }
+  };
+
+  const handleCancelExit = () => {
+    setShowConfirmDialog(false);
   };
 
   return (
     <Screen>
-      <Header title="Correction" onPressLeft={() => navigation.goBack()} />
+      <Header title="Correction" onPressLeft={handleBackPress} />
 
       {/* Title section */}
       <View style={styles.headerContent}>
@@ -43,27 +65,38 @@ export const CorrectionScreen: React.FC<Props> = ({ navigation, route }) => {
         </View>
       </View>
 
-        {/* Main Content */}
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-          <Text style={styles.instruction}>
-            Vérifie chaque mot sur ton cahier avec la liste ci-dessous.
-          </Text>
+      {/* Main Content */}
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+        <Text style={styles.instruction}>
+          Vérifie chaque mot sur ton cahier avec la liste ci-dessous.
+        </Text>
 
-          {/* Word List */}
-          <View style={styles.wordList}>
-            {wordList.map((word: string, index: number) => (
-              <View key={index} style={styles.wordCard}>
-                <Text style={styles.wordNumber}>{index + 1}.</Text>
-                <Text style={styles.wordText}>{word}</Text>
-              </View>
-            ))}
-          </View>
-        </ScrollView>
+        {/* Word List */}
+        <View style={styles.wordList}>
+          {wordList.map((word: string, index: number) => (
+            <View key={index} style={styles.wordCard}>
+              <Text style={styles.wordNumber}>{index + 1}.</Text>
+              <Text style={styles.wordText}>{word}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
 
       {/* Footer with Finish Button */}
       <View style={styles.footer}>
         <Button title="Terminer" onPress={handleFinish} variant="filled" />
       </View>
+
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        visible={showConfirmDialog}
+        title="Quitter la correction ?"
+        message="Es-tu sûr(e) de vouloir quitter ? Tu ne pourras plus revenir sur cette correction."
+        confirmText="Quitter"
+        cancelText="Continuer la correction"
+        onConfirm={handleConfirmExit}
+        onCancel={handleCancelExit}
+      />
     </Screen>
   );
 };

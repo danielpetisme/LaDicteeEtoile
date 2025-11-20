@@ -6,6 +6,7 @@ import type { RootStackParamList } from '../navigation';
 import { FontFamily } from '../constants/typography';
 import Icon from '../components/Icon';
 import { Button, CircleButton } from '../components/Buttons';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import DictationProgress from '../components/DictationProgress';
 import { Colors } from '../styles/theme';
 import { useWordLists } from '../context/WordListsContext';
@@ -18,6 +19,7 @@ export const DictationScreen: React.FC<Props> = ({ navigation, route }) => {
   useStopSpeechOnUnmount();
   const { totalWords = 10, listId } = route.params;
   const [currentWordIndex, setCurrentWordIndex] = useState(1);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const { getById } = useWordLists();
   const list = listId ? getById(listId) : undefined;
   const voiceLang = useMemo(() => list?.language ?? 'fr-FR', [list?.language]);
@@ -42,7 +44,7 @@ export const DictationScreen: React.FC<Props> = ({ navigation, route }) => {
     return arr.slice(0, k);
   }, [list?.id, totalWords]);
 
-  
+
   const handleListenWord = () => {
     const current = dictationWords[currentWordIndex - 1] ?? `Mot ${currentWordIndex}`;
     // Stop any ongoing speech before speaking a new word
@@ -74,7 +76,7 @@ export const DictationScreen: React.FC<Props> = ({ navigation, route }) => {
     }
   };
   const isFirstWord = currentWordIndex === 1;
-  
+
   const handlePrevWord = () => {
     if (currentWordIndex > 1) {
       setCurrentWordIndex(currentWordIndex - 1);
@@ -84,11 +86,25 @@ export const DictationScreen: React.FC<Props> = ({ navigation, route }) => {
   // Vérifier si c'est le dernier mot
   const isLastWord = currentWordIndex === dictationWords.length;
 
+  const handleBackPress = () => {
+    setShowConfirmDialog(true);
+  };
+
+  const handleConfirmExit = () => {
+    setShowConfirmDialog(false);
+    Speech.stop();
+    navigation.goBack();
+  };
+
+  const handleCancelExit = () => {
+    setShowConfirmDialog(false);
+  };
+
   // Progress percentage handled inside DictationProgress component now
 
   return (
     <Screen>
-      <Header title="Ma Dictée" onPressLeft={() => navigation.goBack()} />
+      <Header title="Ma Dictée" onPressLeft={handleBackPress} />
 
       {/* Progress Section */}
       <View style={styles.progressSection}>
@@ -128,6 +144,17 @@ export const DictationScreen: React.FC<Props> = ({ navigation, route }) => {
           />
         </View>
       </View>
+
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        visible={showConfirmDialog}
+        title="Quitter la dictée ?"
+        message="Es-tu sûr(e) de vouloir quitter ? Ta progression sera perdue."
+        confirmText="Quitter"
+        cancelText="Continuer"
+        onConfirm={handleConfirmExit}
+        onCancel={handleCancelExit}
+      />
     </Screen>
   );
 };
@@ -148,7 +175,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  
+
   progressSection: {
     paddingHorizontal: 16,
     paddingTop: 8,

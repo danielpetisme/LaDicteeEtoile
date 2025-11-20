@@ -31,7 +31,7 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
         </View>
 
         <View style={styles.buttonContainer}>
-          <Button title="Commencer une Dictée" onPress={() => navigation.navigate('Setup')} variant="filled" />
+          <Button title="Commencer une Dictée!" onPress={() => navigation.navigate('Setup')} variant="filled" />
         </View>
       </View>
 

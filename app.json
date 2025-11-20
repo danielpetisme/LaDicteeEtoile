@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "LaDicteeEtoile",
-    "slug": "LaDicteeEtoile",
+    "slug": "la-dictee-etoile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -26,6 +26,14 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-font"]
+    "plugins": [
+      "expo-font"
+    ],    
+    "extra": {
+      "eas": {
+        "projectId": "f852f9c9-b11c-4869-901f-1deefcec7012"
+      }
+    },
+    "owner": "danielpetisme"
   }
 }
